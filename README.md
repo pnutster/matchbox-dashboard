@@ -15,7 +15,7 @@ Everything is set up in a local web page on the Mac (the manager). No accounts a
 
 - A Mac running macOS 14 or later. Developed on an Apple silicon Mac mini.
 - An Android tablet running Android 8 or later, including Amazon Fire tablets (Fire OS 7+). The layout is designed for a 1024×600 landscape screen (it was built on a 12th‑gen Fire 7) and scales to fit others.
-- To build from source: Xcode command-line tools, the Android SDK (platform 34) and JDK 17. With Homebrew: `brew install openjdk@17 android-platform-tools` plus the Android SDK from Android Studio or `brew install --cask android-commandlinetools`.
+- To build from source: **Xcode** (full app from the App Store), the Android SDK (platform 34) and JDK 17. With Homebrew: `brew install openjdk@17 android-platform-tools` plus the Android SDK from Android Studio or `brew install --cask android-commandlinetools`. After installing Xcode: `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 
 ## Download
 
@@ -25,7 +25,7 @@ Get the **Matchbox-Dashboard-…-macOS.zip** file from the [latest release](http
 
 | Folder | What it is |
 |---|---|
-| `mac/` | **Matchbox Dashboard.app**, a Swift menu bar app. It samples metrics, proxies weather (Open‑Meteo), scores (ESPN) and RSS, and serves the display and manager on port 8787. It also runs `adb reverse` automatically so the tablet works over the USB cable. |
+| `mac/` | **Matchbox Dashboard.app**, a Swift menu bar app (Xcode project `mac/Matchbox Dashboard.xcodeproj`). It samples metrics, proxies weather (Open‑Meteo), scores (ESPN) and RSS, and serves the display and manager on port 8787. It also runs `adb reverse` automatically so the tablet works over the USB cable. |
 | `web/display/` | The tablet dashboard, designed pixel-for-pixel for 1024×600. |
 | `web/manager/` | The manager at **http://localhost:8787/manager/**: live preview and every setting. It's only reachable from the Mac itself. |
 | `android/` | **MatchboxDashboard.apk**, a 20 KB fullscreen kiosk WebView for Android and Fire OS. It tries USB first, then a saved or Bonjour-discovered Wi‑Fi address. It keeps the screen on, lets the Mac set brightness, and relaunches after reboot. |
@@ -99,6 +99,7 @@ After that, the display opens by itself whenever the tablet is plugged in or reb
 - If adb restarts (Android Studio, other tools), Matchbox Dashboard notices the new transport id and recreates the USB forward. The tablet reloads the page if it stops getting data.
 - Settings live in `~/Library/Application Support/Plinth/config.json` (the folder kept its original name when the app was renamed from Plinth, so existing settings carry over).
 - `http://localhost:8787/display/?theme=night` previews either theme in a browser. Tapping the card on the tablet skips to the next one.
+- **Outlook in Headlines** (manager › Outlook): sign in with Microsoft Graph to list upcoming meetings on the Headlines carousel. Register a free app in [Microsoft Entra](https://entra.microsoft.com/) (any org + personal accounts), add a **Mobile and desktop** redirect URI **`http://localhost:8787/api/graph/callback`** (use `localhost`, not `127.0.0.1` — Entra treats them as different), grant delegated **Calendars.Read** and **User.Read**, and under Authentication → Advanced settings set **Allow public client flows** to **Yes**. Paste the application (client) ID in the manager, click **Connect**, and turn on **Show in Headlines**. Refresh tokens are stored only on the Mac in `~/Library/Application Support/Plinth/graph-tokens.json`.
 
 ## License
 

@@ -9,6 +9,7 @@
     weather: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 19h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.4A3.3 3.3 0 0 0 7 19z"/></svg>',
     sports: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 21h8"/></svg>',
     news: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    outlook: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>',
     network: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg>',
     bluesky: '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6.3 4.6c2.1 1.6 4.4 4.8 5.7 6.5 1.3-1.7 3.6-4.9 5.7-6.5 1.5-1.1 4-2 4 .8 0 .6-.3 4.7-.5 5.4-.7 2.4-3.2 3-5.4 2.6 3.9.7 4.9 2.9 2.7 5.1-4.1 4.2-5.9-1.1-6.4-2.4l-.1-.4-.1.4c-.5 1.3-2.3 6.6-6.4 2.4-2.2-2.2-1.2-4.4 2.7-5.1-2.2.4-4.7-.2-5.4-2.6C2.6 10.1 2.3 6 2.3 5.4c0-2.8 2.5-1.9 4-.8z"/></svg>',
     steam: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/></svg>',
@@ -124,6 +125,7 @@
     });
     syncDeps();
     renderLeagues(); renderFeeds(); syncDayOptions(); renderChannels(); renderShows(); renderClocks(); renderBsky(); renderSteam();
+    renderGraph();
     renderFX(); renderSlick(); renderRadar(); keyStatus(); $("#kj-level").value = get("kanji.level") || "jlpt-4";
     $("#favorites").value = (get("sports.favorites") || []).join(", ");
     $("#loc-current").textContent = locLabel();
@@ -646,6 +648,67 @@
     feeds[+row.getAttribute("data-i")].enabled = e.target.checked;
     save("feeds", feeds);
   });
+  // ---------- Outlook / Microsoft Graph ----------
+  var graphPollTimer = null;
+  function renderGraph() {
+    $("#graph-client").value = get("graph.clientId") || "";
+    $("#graph-secret").placeholder = cfg.graph && cfg.graph.clientSecretSet ? "Secret saved ••••" : "Optional";
+    var connected = !!cfg.graphConnected;
+    var name = cfg.graphAccount || "";
+    $("#graph-status").textContent = connected ? ("Connected" + (name ? " as " + name : "")) : "Not connected";
+    $("#graph-disconnect").hidden = !connected;
+    if (connected) stopGraphPoll();
+  }
+  function stopGraphPoll() {
+    clearInterval(graphPollTimer); graphPollTimer = null;
+    $("#graph-device").hidden = true;
+  }
+  function pollGraphDevice() {
+    fetch("/api/graph/device/poll").then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) { stopGraphPoll(); toast("Outlook connected"); setTimeout(function () { fetch("/api/config").then(function (r) { return r.json(); }).then(function (c) { cfg = c; renderGraph(); }); }, 800); return; }
+      if (j.pending) return;
+      if (j.error) { stopGraphPoll(); toast(j.error); $("#graph-status").textContent = j.error; }
+    });
+  }
+  $("#graph-client").addEventListener("change", function () {
+    save("graph.clientId", $("#graph-client").value.trim(), true);
+  });
+  $("#graph-secret-btn").addEventListener("click", function () {
+    var s = $("#graph-secret").value.trim();
+    if (!s && !(cfg.graph && cfg.graph.clientSecretSet)) { toast("Paste a client secret or enable public client flows in Entra"); return; }
+    save("graph.clientSecret", s, true);
+    $("#graph-secret").value = "";
+    if (cfg.graph) cfg.graph.clientSecretSet = !!s;
+    renderGraph();
+    toast(s ? "Client secret saved" : "Client secret cleared");
+  });
+  $("#graph-connect").addEventListener("click", function () {
+    var id = $("#graph-client").value.trim();
+    if (!id) { toast("Paste your Azure client ID first"); return; }
+    save("graph.clientId", id, true);
+    save("calendar.enabled", true, true);
+    var btn = $("#graph-connect"); btn.disabled = true; btn.textContent = "Starting…";
+    stopGraphPoll();
+    fetch("/api/graph/connect", { method: "POST" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.error) { toast(j.error); return; }
+      $("#graph-user-code").textContent = j.user_code || "";
+      $("#graph-device-uri").href = j.verification_uri || "https://microsoft.com/devicelogin";
+      $("#graph-device-msg").textContent = j.message || "";
+      $("#graph-device").hidden = false;
+      window.open(j.verification_uri || "https://microsoft.com/devicelogin", "_blank");
+      graphPollTimer = setInterval(pollGraphDevice, ((j.interval || 5) * 1000));
+      pollGraphDevice();
+      toast("Enter the code at microsoft.com/devicelogin");
+    }).catch(function () { toast("Couldn’t reach Matchbox Dashboard"); })
+      .then(function () { btn.disabled = false; btn.textContent = "Connect"; });
+  });
+  $("#graph-disconnect").addEventListener("click", function () {
+    fetch("/api/graph/disconnect", { method: "POST" }).then(function () {
+      cfg.graphConnected = false; cfg.graphAccount = "";
+      renderGraph(); toast("Disconnected");
+    });
+  });
+
   $("#feed-add").addEventListener("click", function () {
     var url = $("#feed-url").value.trim(), name = $("#feed-name").value.trim();
     if (!/^https?:\/\//i.test(url)) { toast("Enter a feed URL starting with http:// or https://"); return; }

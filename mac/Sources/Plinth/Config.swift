@@ -53,10 +53,28 @@ final class ConfigStore {
         { "name": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "enabled": true }
       ],
       "headlinesPerCard": 3,
+      "headlines": {
+        "layout": "balanced",
+        "headerTitlePx": 22,
+        "headerSubPx": 18,
+        "titlePx": 26,
+        "metaPx": 16,
+        "titleLines": 3,
+        "itemPadPx": 5,
+        "itemGapPx": 4,
+        "showMeta": true,
+        "showDividers": true,
+        "calendarDatePx": 19,
+        "calendarTimePx": 26,
+        "calendarTitlePx": 22,
+        "calendarMetaPx": 15
+      },
       "speedTest": { "enabled": true, "intervalMinutes": 60 },
       "brightness": { "day": -1, "night": 0.2 },
       "screen": { "mode": "always", "timeoutMinutes": 10 },
       "claude": { "enabled": false, "resetDay": -1, "resetTime": "09:00" },
+      "graph": { "clientId": "", "clientSecret": "" },
+      "calendar": { "enabled": false, "injectHeadlines": true, "hoursAhead": 24, "maxEvents": 8 },
       "adb": { "autoReverse": true, "autoLaunch": true, "anyDevice": false, "allowed": [], "path": "" }
     }
     """

@@ -19,22 +19,39 @@ export JAVA_HOME="${JAVA_HOME_17:-/opt/homebrew/opt/openjdk@17}"
 rm -f "$OUT/Plinth.apk"
 cp "$CACHE/android/app/build/outputs/apk/debug/app-debug.apk" "$OUT/MatchboxDashboard.apk"
 
-echo "▸ Building Mac app…"
-if [[ "${UNIVERSAL:-}" == 1 ]]; then   # release builds: one binary for Apple silicon and Intel
-  ( cd "$ROOT/mac" && swift build -c release --arch arm64 --arch x86_64 --scratch-path "$CACHE/swift-universal" > "$CACHE/swift-build.log" 2>&1 ) || { grep -E "error" "$CACHE/swift-build.log" | head -20; echo "✗ Swift build failed (full log: $CACHE/swift-build.log)"; exit 1; }
-  BIN="$CACHE/swift-universal/out/Products/Release/Plinth"
-else
-  ( cd "$ROOT/mac" && swift build -c release --scratch-path "$CACHE/swift" > "$CACHE/swift-build.log" 2>&1 ) || { grep -E "error" "$CACHE/swift-build.log" | head -20; echo "✗ Swift build failed (full log: $CACHE/swift-build.log)"; exit 1; }
-  BIN="$CACHE/swift/release/Plinth"
+echo "▸ Building Mac app (Xcode)…"
+if ! command -v xcodebuild >/dev/null 2>&1; then
+  echo "✗ xcodebuild not found — install Xcode from the App Store, then: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"
+  exit 1
 fi
-[[ -x "$BIN" ]] || { echo "Swift build failed"; exit 1; }
+if [[ "$(xcodebuild -version 2>/dev/null | head -1)" == "" ]]; then
+  echo "✗ Xcode command-line tools are active but the full Xcode app is required to build the Mac app."
+  echo "  Install Xcode, then: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"
+  exit 1
+fi
 
 TABLET_VERSION=$(sed -n "s/.*versionName '\\(.*\\)'.*/\\1/p" "$ROOT/android/app/build.gradle")
 NAME="Matchbox Dashboard"
+PROJ="$ROOT/mac/Matchbox Dashboard.xcodeproj"
+DERIVED="$CACHE/xcode"
+ARCH_ARG=()
+if [[ "${UNIVERSAL:-}" == 1 ]]; then
+  ARCH_ARG=(ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO)
+fi
+xcodebuild -project "$PROJ" -scheme "Matchbox Dashboard" -configuration Release \
+  -derivedDataPath "$DERIVED" \
+  MARKETING_VERSION=1.3.0 CURRENT_PROJECT_VERSION=1 PLINTH_TABLET_VERSION="$TABLET_VERSION" \
+  CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES \
+  "${ARCH_ARG[@]}" \
+  > "$CACHE/xcode-build.log" 2>&1 \
+  || { grep -E "error:" "$CACHE/xcode-build.log" | tail -25; echo "✗ Xcode build failed (full log: $CACHE/xcode-build.log)"; exit 1; }
+
+BUILT="$DERIVED/Build/Products/Release/$NAME.app"
+[[ -d "$BUILT" ]] || { echo "✗ Expected $BUILT"; exit 1; }
+
 APP="$OUT/$NAME.app"
 rm -rf "$APP" "$OUT/Plinth.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/$NAME"
+ditto --norsrc --noextattr "$BUILT" "$APP"
 rsync -a --exclude '._*' "$ROOT/web/" "$APP/Contents/Resources/web/"
 cp "$OUT/MatchboxDashboard.apk" "$APP/Contents/Resources/MatchboxDashboard.apk"
 
@@ -42,29 +59,11 @@ ICONSET="$CACHE/AppIcon.iconset"
 rm -rf "$ICONSET"
 swift "$ROOT/scripts/make-icon.swift" "$ICONSET" 2>/dev/null && iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
-cat > "$APP/Contents/Info.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-  <key>CFBundleName</key><string>$NAME</string>
-  <key>CFBundleDisplayName</key><string>$NAME</string>
-  <key>CFBundleIdentifier</key><string>com.plinth.mac</string>
-  <key>CFBundleExecutable</key><string>$NAME</string>
-  <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.3.0</string>
-  <key>CFBundleVersion</key><string>1</string>
-  <key>PlinthTabletVersion</key><string>$TABLET_VERSION</string>
-  <key>LSMinimumSystemVersion</key><string>14.0</string>
-  <key>LSUIElement</key><true/>
-  <key>NSHighResolutionCapable</key><true/>
-  <key>NSLocalNetworkUsageDescription</key><string>Matchbox Dashboard serves the info display to your Fire tablet on your local network.</string>
-  <key>NSBonjourServices</key><array><string>_plinth._tcp</string></array>
-</dict></plist>
-PLIST
+ENT="$ROOT/mac/Supporting Files/Plinth.entitlements"
+/usr/libexec/PlistBuddy -c "Set :PlinthTabletVersion $TABLET_VERSION" "$APP/Contents/Info.plist" 2>/dev/null || true
 find "$APP" -name '._*' -delete 2>/dev/null || true
 xattr -cr "$APP"
-codesign --force --deep --sign - "$APP" >/dev/null
+codesign --force --deep --sign - --entitlements "$ENT" "$APP" >/dev/null
 echo "✓ $APP"
 echo "✓ $OUT/MatchboxDashboard.apk"
 

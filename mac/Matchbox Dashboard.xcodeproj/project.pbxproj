@@ -1,0 +1,336 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000000000000000000001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* main.swift */; };
+		B10000000000000000000002 /* ADB.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* ADB.swift */; };
+		B10000000000000000000003 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000003 /* Config.swift */; };
+		B10000000000000000000004 /* ClaudeUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* ClaudeUsage.swift */; };
+		B10000000000000000000005 /* Detail.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000005 /* Detail.swift */; };
+		B10000000000000000000006 /* DiskScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* DiskScan.swift */; };
+		B10000000000000000000007 /* Extras.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000007 /* Extras.swift */; };
+		B10000000000000000000008 /* Feeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000008 /* Feeds.swift */; };
+		B10000000000000000000009 /* GraphCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000009 /* GraphCalendar.swift */; };
+		B1000000000000000000000B /* HTTPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000B /* HTTPServer.swift */; };
+		B1000000000000000000000C /* MediaFeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000C /* MediaFeeds.swift */; };
+		B1000000000000000000000D /* Metrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000D /* Metrics.swift */; };
+		B1000000000000000000000E /* MoreFeeds.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000E /* MoreFeeds.swift */; };
+		B1000000000000000000000F /* Presence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000F /* Presence.swift */; };
+		B10000000000000000000010 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* Updater.swift */; };
+		B10000000000000000000011 /* Wallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* Wallpaper.swift */; };
+		B20000000000000000000002 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0000000000000000000002 /* IOKit.framework */; };
+		B20000000000000000000003 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0000000000000000000003 /* SystemConfiguration.framework */; };
+		B20000000000000000000004 /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0000000000000000000004 /* Network.framework */; };
+		B20000000000000000000005 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0000000000000000000005 /* AppKit.framework */; };
+		B20000000000000000000006 /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0000000000000000000006 /* ServiceManagement.framework */; };
+		B20000000000000000000007 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FW0000000000000000000007 /* AVFoundation.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F10000000000000000000001 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		F10000000000000000000002 /* ADB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ADB.swift; sourceTree = "<group>"; };
+		F10000000000000000000003 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		F10000000000000000000004 /* ClaudeUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeUsage.swift; sourceTree = "<group>"; };
+		F10000000000000000000005 /* Detail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Detail.swift; sourceTree = "<group>"; };
+		F10000000000000000000006 /* DiskScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskScan.swift; sourceTree = "<group>"; };
+		F10000000000000000000007 /* Extras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extras.swift; sourceTree = "<group>"; };
+		F10000000000000000000008 /* Feeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feeds.swift; sourceTree = "<group>"; };
+		F10000000000000000000009 /* GraphCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphCalendar.swift; sourceTree = "<group>"; };
+		F1000000000000000000000B /* HTTPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPServer.swift; sourceTree = "<group>"; };
+		F1000000000000000000000C /* MediaFeeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaFeeds.swift; sourceTree = "<group>"; };
+		F1000000000000000000000D /* Metrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metrics.swift; sourceTree = "<group>"; };
+		F1000000000000000000000E /* MoreFeeds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreFeeds.swift; sourceTree = "<group>"; };
+		F1000000000000000000000F /* Presence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Presence.swift; sourceTree = "<group>"; };
+		F10000000000000000000010 /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
+		F10000000000000000000011 /* Wallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wallpaper.swift; sourceTree = "<group>"; };
+		FW0000000000000000000002 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+		FW0000000000000000000003 /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
+		FW0000000000000000000004 /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
+		FW0000000000000000000005 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		FW0000000000000000000006 /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
+		FW0000000000000000000007 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		F30000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F30000000000000000000002 /* Plinth.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Plinth.entitlements; sourceTree = "<group>"; };
+		TARGETAPP0000000000000001 /* Matchbox Dashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Matchbox Dashboard.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		PHFW00000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000000000000000000002 /* IOKit.framework in Frameworks */,
+				B20000000000000000000003 /* SystemConfiguration.framework in Frameworks */,
+				B20000000000000000000004 /* Network.framework in Frameworks */,
+				B20000000000000000000005 /* AppKit.framework in Frameworks */,
+				B20000000000000000000006 /* ServiceManagement.framework in Frameworks */,
+				B20000000000000000000007 /* AVFoundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		GRPROOT000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				GRPSRC000000000000000001 /* Sources */,
+				GRPSUP000000000000000001 /* Supporting Files */,
+				GRPPROD00000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		GRPSRC000000000000000001 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				GRPPLN000000000000000001 /* Plinth */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		GRPPLN000000000000000001 /* Plinth */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000001 /* main.swift */,
+				F10000000000000000000002 /* ADB.swift */,
+				F10000000000000000000003 /* Config.swift */,
+				F10000000000000000000004 /* ClaudeUsage.swift */,
+				F10000000000000000000005 /* Detail.swift */,
+				F10000000000000000000006 /* DiskScan.swift */,
+				F10000000000000000000007 /* Extras.swift */,
+				F10000000000000000000008 /* Feeds.swift */,
+				F10000000000000000000009 /* GraphCalendar.swift */,
+				F1000000000000000000000B /* HTTPServer.swift */,
+				F1000000000000000000000C /* MediaFeeds.swift */,
+				F1000000000000000000000D /* Metrics.swift */,
+				F1000000000000000000000E /* MoreFeeds.swift */,
+				F1000000000000000000000F /* Presence.swift */,
+				F10000000000000000000010 /* Updater.swift */,
+				F10000000000000000000011 /* Wallpaper.swift */,
+			);
+			path = Plinth;
+			sourceTree = "<group>";
+		};
+		GRPSUP000000000000000001 /* Supporting Files */ = {
+			isa = PBXGroup;
+			children = (
+				F30000000000000000000001 /* Info.plist */,
+				F30000000000000000000002 /* Plinth.entitlements */,
+			);
+			path = "Supporting Files";
+			sourceTree = "<group>";
+		};
+		GRPPROD00000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				TARGETAPP0000000000000001 /* Matchbox Dashboard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		NATIVE000000000000000001 /* Matchbox Dashboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CFGLIST000000000000001 /* Build configuration list for PBXNativeTarget "Matchbox Dashboard" */;
+			buildPhases = (
+				PHSRC0000000000000000001 /* Sources */,
+				PHFW00000000000000000001 /* Frameworks */,
+				PHSCRIPT0000000000000001 /* Bundle web UI */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Matchbox Dashboard";
+			productName = "Matchbox Dashboard";
+			productReference = TARGETAPP0000000000000001 /* Matchbox Dashboard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PROJECT00000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = CFGLIST000000000000002 /* Build configuration list for PBXProject "Matchbox Dashboard" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = GRPROOT000000000000000001;
+			productRefGroup = GRPPROD00000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				NATIVE000000000000000001 /* Matchbox Dashboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		PHSRC0000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000001 /* main.swift in Sources */,
+				B10000000000000000000002 /* ADB.swift in Sources */,
+				B10000000000000000000003 /* Config.swift in Sources */,
+				B10000000000000000000004 /* ClaudeUsage.swift in Sources */,
+				B10000000000000000000005 /* Detail.swift in Sources */,
+				B10000000000000000000006 /* DiskScan.swift in Sources */,
+				B10000000000000000000007 /* Extras.swift in Sources */,
+				B10000000000000000000008 /* Feeds.swift in Sources */,
+				B10000000000000000000009 /* GraphCalendar.swift in Sources */,
+				B1000000000000000000000B /* HTTPServer.swift in Sources */,
+				B1000000000000000000000C /* MediaFeeds.swift in Sources */,
+				B1000000000000000000000D /* Metrics.swift in Sources */,
+				B1000000000000000000000E /* MoreFeeds.swift in Sources */,
+				B1000000000000000000000F /* Presence.swift in Sources */,
+				B10000000000000000000010 /* Updater.swift in Sources */,
+				B10000000000000000000011 /* Wallpaper.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		PHSCRIPT0000000000000001 /* Bundle web UI */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle web UI";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nWEB=\"${SRCROOT}/../web\"\nDEST=\"${TARGET_BUILD_DIR}/${WRAPPER_NAME}/Contents/Resources/web\"\nif [ -d \"$WEB\" ]; then\n  mkdir -p \"$DEST\"\n  rsync -a --delete --exclude '._*' \"$WEB/\" \"$DEST/\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		CFGDEBUG0000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CFGRELEASE000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		CFGTGTDEBUG0000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Supporting Files/Plinth.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGNING_REQUIRED = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Supporting Files/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.3.0;
+				PLINTH_TABLET_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plinth.mac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		CFGTGTRELEASE000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Supporting Files/Plinth.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGNING_REQUIRED = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Supporting Files/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.3.0;
+				PLINTH_TABLET_VERSION = 1.3.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.plinth.mac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CFGLIST000000000000001 /* Build configuration list for PBXNativeTarget "Matchbox Dashboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CFGTGTDEBUG0000000000001 /* Debug */,
+				CFGTGTRELEASE000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CFGLIST000000000000002 /* Build configuration list for PBXProject "Matchbox Dashboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CFGDEBUG0000000000000001 /* Debug */,
+				CFGRELEASE000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = PROJECT00000000000000001 /* Project object */;
+}

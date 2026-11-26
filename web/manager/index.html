@@ -23,6 +23,7 @@
       <a href="#worldclock"><span class="nico" style="background:#8e8e93"></span>World Clock</a>
       <a href="#sports"><span class="nico" style="background:#ff9f0a">􀛸</span>Sports</a>
       <a href="#news"><span class="nico" style="background:#5856d6"></span>Headlines</a>
+      <a href="#outlook"><span class="nico" style="background:#0078d4"></span>Outlook</a>
       <a href="#youtube"><span class="nico" style="background:#ff2d2d"></span>YouTube</a>
       <a href="#anime"><span class="nico" style="background:#f47521"></span>Anime</a>
       <a href="#bluesky"><span class="nico" style="background:#0a7cff"></span>Bluesky</a>
@@ -199,6 +200,68 @@
         <div class="row"><div class="lbl">Headlines per card</div>
           <div class="slider"><input type="range" min="2" max="4" step="1" data-key="headlinesPerCard" data-num><span class="out" data-out="headlinesPerCard"></span></div></div>
         <div class="row note err" data-err="news" hidden></div>
+      </div>
+      <h2>Typography &amp; layout</h2>
+      <div class="group">
+        <div class="row"><div class="lbl">Item spacing<div class="hint">How headlines are distributed on the card — Outlook cards stay compact by default</div></div>
+          <div class="seg" data-key="headlines.layout"><button data-v="tight">Compact</button><button data-v="balanced">Balanced</button><button data-v="spread">Spread</button></div></div>
+        <div class="row"><div class="lbl">Gap between items</div>
+          <div class="slider"><input type="range" min="0" max="16" step="1" data-key="headlines.itemGapPx" data-num><span class="out" data-out="headlines.itemGapPx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Padding per item</div>
+          <div class="slider"><input type="range" min="0" max="14" step="1" data-key="headlines.itemPadPx" data-num><span class="out" data-out="headlines.itemPadPx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Card header title size</div>
+          <div class="slider"><input type="range" min="16" max="30" step="1" data-key="headlines.headerTitlePx" data-num><span class="out" data-out="headlines.headerTitlePx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Card header subtitle size</div>
+          <div class="slider"><input type="range" min="12" max="24" step="1" data-key="headlines.headerSubPx" data-num><span class="out" data-out="headlines.headerSubPx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Headline text size</div>
+          <div class="slider"><input type="range" min="18" max="34" step="1" data-key="headlines.titlePx" data-num><span class="out" data-out="headlines.titlePx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Secondary line size<div class="hint">Source, time ago, meeting location…</div></div>
+          <div class="slider"><input type="range" min="12" max="22" step="1" data-key="headlines.metaPx" data-num><span class="out" data-out="headlines.metaPx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Max lines per headline</div>
+          <div class="slider"><input type="range" min="1" max="4" step="1" data-key="headlines.titleLines" data-num><span class="out" data-out="headlines.titleLines"></span></div></div>
+        <div class="row"><div class="lbl">Show secondary line</div><label class="switch"><input type="checkbox" data-key="headlines.showMeta"><i></i></label></div>
+        <div class="row"><div class="lbl">Dividers between items</div><label class="switch"><input type="checkbox" data-key="headlines.showDividers"><i></i></label></div>
+      </div>
+      <h2>Outlook on Headlines</h2>
+      <div class="group">
+        <div class="row"><div class="lbl">Date label size</div>
+          <div class="slider"><input type="range" min="14" max="28" step="1" data-key="headlines.calendarDatePx" data-num><span class="out" data-out="headlines.calendarDatePx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Time size</div>
+          <div class="slider"><input type="range" min="18" max="36" step="1" data-key="headlines.calendarTimePx" data-num><span class="out" data-out="headlines.calendarTimePx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Meeting title size</div>
+          <div class="slider"><input type="range" min="16" max="30" step="1" data-key="headlines.calendarTitlePx" data-num><span class="out" data-out="headlines.calendarTitlePx" data-suffix=" px"></span></div></div>
+        <div class="row"><div class="lbl">Meeting details size<div class="hint">Location and duration</div></div>
+          <div class="slider"><input type="range" min="11" max="20" step="1" data-key="headlines.calendarMetaPx" data-num><span class="out" data-out="headlines.calendarMetaPx" data-suffix=" px"></span></div></div>
+      </div>
+    </section>
+
+    <!-- Outlook calendar -->
+    <section id="outlook">
+      <h1>Outlook calendar</h1>
+      <div class="group">
+        <div class="row"><div class="lbl">Enable upcoming meetings<div class="hint">Uses Microsoft Graph on this Mac — tokens stay local</div></div>
+          <label class="switch"><input type="checkbox" data-key="calendar.enabled"><i></i></label></div>
+        <div class="row"><div class="lbl">Show in Headlines<div class="hint">Adds an “Outlook” card to the Headlines rotation</div></div>
+          <label class="switch"><input type="checkbox" data-key="calendar.injectHeadlines"><i></i></label></div>
+        <div class="row"><div class="lbl">Azure application (client) ID</div>
+          <input type="text" class="field grow" id="graph-client" placeholder="00000000-0000-0000-0000-000000000000"></div>
+        <div class="row"><div class="lbl">Client secret <span class="hint">(if you get AADSTS7000218)</span><div class="hint">Entra → Certificates &amp; secrets → New client secret. Or set Authentication → Advanced → <b>Allow public client flows</b> to Yes and leave secret blank.</div></div>
+          <input type="password" class="field grow" id="graph-secret" placeholder="Optional" autocomplete="off">
+          <button class="btn" id="graph-secret-btn">Save</button></div>
+        <div class="row device-box" id="graph-device" hidden>
+          <div class="lbl"><b>Sign in at <a id="graph-device-uri" href="https://microsoft.com/devicelogin" target="_blank" rel="noopener">microsoft.com/devicelogin</a></b>
+            <div class="hint">Enter this code:</div>
+            <div class="device-code" id="graph-user-code"></div>
+            <div class="hint" id="graph-device-msg"></div></div>
+        </div>
+        <div class="row"><div class="lbl" id="graph-status">Not connected</div>
+          <button class="btn primary" id="graph-connect">Connect</button>
+          <button class="btn" id="graph-disconnect" hidden>Disconnect</button></div>
+        <div class="row"><div class="lbl">Look ahead</div>
+          <div class="slider"><input type="range" min="6" max="168" step="1" data-key="calendar.hoursAhead" data-num><span class="out" data-out="calendar.hoursAhead" data-suffix=" hr"></span></div></div>
+        <div class="row"><div class="lbl">Max meetings listed</div>
+          <div class="slider"><input type="range" min="2" max="20" step="1" data-key="calendar.maxEvents" data-num><span class="out" data-out="calendar.maxEvents"></span></div></div>
+        <div class="row note err" data-err="calendar" hidden></div>
       </div>
     </section>
 

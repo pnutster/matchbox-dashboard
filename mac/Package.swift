@@ -1,4 +1,5 @@
 // swift-tools-version:5.9
+// Optional: `swift build` in this folder. For releases use the Xcode project or ./scripts/build.sh
 import PackageDescription
 
 let package = Package(

@@ -114,6 +114,17 @@
     if (s < 86400) return Math.round(s / 3600) + " hr ago";
     return Math.round(s / 86400) === 1 ? "Yesterday" : Math.round(s / 86400) + " days ago";
   }
+  function untilWhen(ms) {
+    var s = (ms - now().getTime()) / 1000;
+    if (s < -120) return ago(ms);
+    if (s < 60) return "Starting soon";
+    if (s < 3600) return "in " + Math.round(s / 60) + " min";
+    if (s < 86400) return "in " + Math.round(s / 3600) + " hr";
+    var d = new Date(ms);
+    var today = fmt(now(), { month: "numeric", day: "numeric" }) === fmt(d, { month: "numeric", day: "numeric" });
+    var t = fmt(d, { hour: "numeric", minute: "2-digit", hour12: !cfg.clock24h });
+    return today ? "Today " + t : fmt(d, { weekday: "short" }) + " " + t;
+  }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function push(k, v) { var a = hist[k]; a.push(v); if (a.length > HMAX) a.splice(0, a.length - HMAX); }
 
@@ -136,6 +147,31 @@
     document.body.classList.toggle("compact", on);
     // Canvases change shape after the column animates; re-measure as it settles and once done.
     [60, 400, 900].forEach(function (ms) { setTimeout(sizeCanvases, ms); });
+  }
+
+  function hlNum(v, lo, hi, d) {
+    var n = Number(v);
+    return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d;
+  }
+  function applyHeadlinesStyle() {
+    var h = cfg.headlines || {}, root = document.documentElement;
+    var layout = h.layout === "spread" || h.layout === "tight" ? h.layout : "balanced";
+    var gap = h.itemGapPx != null ? hlNum(h.itemGapPx, 0, 16, 4) : (layout === "tight" ? 0 : layout === "spread" ? 2 : 4);
+    var justify = layout === "spread" ? "space-around" : "flex-start";
+    root.style.setProperty("--hl-justify", justify);
+    root.style.setProperty("--hl-gap", gap + "px");
+    root.style.setProperty("--hl-pad-y", hlNum(h.itemPadPx, 0, 14, 5) + "px");
+    root.style.setProperty("--hl-header-title", hlNum(h.headerTitlePx, 16, 30, 22) + "px");
+    root.style.setProperty("--hl-header-sub", hlNum(h.headerSubPx, 12, 24, 18) + "px");
+    root.style.setProperty("--hl-title", hlNum(h.titlePx, 18, 34, 26) + "px");
+    root.style.setProperty("--hl-meta", hlNum(h.metaPx, 12, 22, 16) + "px");
+    root.style.setProperty("--hl-title-lines", String(hlNum(h.titleLines, 1, 4, 3)));
+    root.style.setProperty("--hl-meta-display", h.showMeta === false ? "none" : "block");
+    root.style.setProperty("--hl-divider", h.showDividers === false ? "0" : "1px");
+    root.style.setProperty("--hl-cal-date", hlNum(h.calendarDatePx, 14, 28, 19) + "px");
+    root.style.setProperty("--hl-cal-time", hlNum(h.calendarTimePx, 18, 36, 26) + "px");
+    root.style.setProperty("--hl-cal-title", hlNum(h.calendarTitlePx, 16, 30, 22) + "px");
+    root.style.setProperty("--hl-cal-meta", hlNum(h.calendarMetaPx, 11, 20, 15) + "px");
   }
 
   // ---------- Sparklines ----------
@@ -348,7 +384,7 @@
   }
 
   function loadConfig(rev) {
-    fetchJSON("/api/config").then(function (c) { cfg = c; cfgRev = rev; applyLayout(); buildSlides(); updateClock(); saveCache(true); });
+    fetchJSON("/api/config").then(function (c) { cfg = c; cfgRev = rev; applyLayout(); applyHeadlinesStyle(); buildSlides(); updateClock(); saveCache(true); });
   }
   function loadFeeds(v) {
     fetchJSON("/api/feeds").then(function (f) { feeds = f; feedsVer = v; buildSlides(); renderGlance(); saveCache(true); });
@@ -368,7 +404,7 @@
     try {
       var c = JSON.parse(localStorage.getItem("plinth.cache") || "null");
       if (!c) return false;
-      cfg = c.cfg || cfg; feeds = c.feeds || feeds; clockOffset = c.clockOffset || 0; tz = c.tz; macTheme = c.theme || "day"; applyLayout();
+      cfg = c.cfg || cfg; feeds = c.feeds || feeds; clockOffset = c.clockOffset || 0; tz = c.tz; macTheme = c.theme || "day"; applyLayout(); applyHeadlinesStyle();
       lastDay = c.day; if (c.day) applyDay(c.day);
       setTheme(forcedTheme || macTheme);
       return true;
@@ -524,6 +560,25 @@
   };
 
   function chunk(arr, n) { var out = []; for (var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; }
+  function isOutlookFeed(f) {
+    return f && f.name === "Outlook";
+  }
+  function outlookPages(f, per) {
+    var items = (f.items || []).slice().sort(function (a, b) { return (a.date || 0) - (b.date || 0); });
+    if (!items.length) return [];
+    var pages = [], bucket = [], lastDay = "";
+    items.forEach(function (it) {
+      var day = it.dateLabel || "";
+      if (day && day !== lastDay && bucket.length) {
+        chunk(bucket, per).forEach(function (grp) { pages.push(grp); });
+        bucket = [];
+      }
+      lastDay = day;
+      bucket.push(it);
+    });
+    if (bucket.length) chunk(bucket, per).forEach(function (grp) { pages.push(grp); });
+    return pages.length ? pages : chunk(items, per);
+  }
 
   function buildSlides() {
     var cards = cfg.cards || {}, queues = [];
@@ -550,13 +605,30 @@
       if (q.length) queues.push(q);
     }
     if (cards.news !== false) {
-      var per2 = Math.max(2, Math.min(4, cfg.headlinesPerCard || 3)), nq = [];
+      var per2 = Math.max(2, Math.min(4, cfg.headlinesPerCard || 3)), newsFeeds = [], outlookPagesQ = [];
       (feeds.news || []).forEach(function (f, fi) {
-        chunk(f.items || [], per2).slice(0, 2).forEach(function (grp, i) {
-          nq.push({ key: "nw:" + fi + ":" + i, type: "news", title: f.name, sub: "Headlines", items: grp });
+        if (isOutlookFeed(f)) {
+          var pages = outlookPages(f, per2).slice(0, 8);
+          pages.forEach(function (grp, i) {
+            var day = (grp[0] && grp[0].dateLabel) || "";
+            var sub = "Meetings";
+            if (day) sub = day + " · " + sub;
+            if (pages.length > 1) sub += "  " + (i + 1) + "/" + pages.length;
+            outlookPagesQ.push({ key: "nw:" + fi + ":" + i, type: "news", title: f.name, sub: sub, items: grp });
+          });
+          return;
+        }
+        var pages = chunk(f.items || [], per2).slice(0, 2);
+        var fq = [];
+        pages.forEach(function (grp, i) {
+          var sub = "Headlines";
+          if (pages.length > 1) sub += "  " + (i + 1) + "/" + pages.length;
+          fq.push({ key: "nw:" + fi + ":" + i, type: "news", title: f.name, sub: sub, items: grp });
         });
+        if (fq.length) newsFeeds.push({ slides: fq });
       });
-      if (nq.length) queues.push(nq);
+      if (outlookPagesQ.length) queues.push({ outlookPages: outlookPagesQ });
+      if (newsFeeds.length) queues.push({ newsFeeds: newsFeeds });
     }
     if (cards.youtube !== false && feeds.youtube && feeds.youtube.length) {
       var yq = chunk(feeds.youtube, 3).slice(0, 3).map(function (grp, i, all) {
@@ -609,17 +681,29 @@
     if (cards.radar !== false && feeds.radar && feeds.radar.frames && feeds.radar.frames.length) {
       queues.push([{ key: "rd", type: "radar", title: "Radar", sub: feeds.radar.name || "" }]);
     }
-    // Round-robin across categories so weather, scores and headlines interleave.
+    // Round-robin across categories; Outlook meeting pages stay consecutive (batched in the news slot).
     var out = [], more = true, round = 0;
     while (more) {
       more = false;
-      queues.forEach(function (q) { if (round < q.length) { out.push(q[round]); more = true; } });
+      queues.forEach(function (q) {
+        if (q && q.outlookPages) {
+          if (round === 0) { q.outlookPages.forEach(function (s) { out.push(s); }); more = true; }
+        } else if (q && q.newsFeeds) {
+          q.newsFeeds.forEach(function (nf) {
+            if (round < nf.slides.length) { out.push(nf.slides[round]); more = true; }
+          });
+        } else if (Array.isArray(q) && round < q.length) { out.push(q[round]); more = true; }
+      });
       round++;
     }
     slides = out;
     // keep showing the same slide if it still exists; refresh its content in place
     var idx = -1;
     for (var i = 0; i < slides.length; i++) if (slides[i].key === currentKey) idx = i;
+    if (idx < 0 && currentKey && /^nw:\d+:\d+$/.test(currentKey)) {
+      var o0 = slides.findIndex(function (s) { return s.title === "Outlook"; });
+      if (o0 >= 0) idx = o0;
+    }
     if (idx >= 0) {
       slideIdx = idx;
       if (slides[idx].type !== "radar" && slides[idx].type !== "kanji") {     // don't restart animations on a data refresh
@@ -636,6 +720,8 @@
   function renderHead(s) {
     var chip = CHIP[s.type];
     $("card-chip").innerHTML = chip.icon; $("card-chip").style.background = chip.bg;
+    var cardEl = $("card");
+    if (cardEl) cardEl.classList.toggle("headlines-card", s.type === "news");
     setText("card-title", s.title || "");
     setText("card-sub", s.sub || "");
     var dots = "";
@@ -648,6 +734,7 @@
     clearInterval(radarTimer);
     if (!slides.length) {
       $("card-chip").innerHTML = ""; $("card-chip").style.background = "transparent";
+      var cardEl0 = $("card"); if (cardEl0) cardEl0.classList.remove("headlines-card");
       setText("card-title", "Matchbox Dashboard"); setText("card-sub", ""); $("dots").innerHTML = "";
       $("slide-a").innerHTML = '<div class="empty">Waiting for weather, scores<br>and headlines from your Mac…</div>';
       $("slide-a").className = "slide show"; $("slide-b").className = "slide";
@@ -1055,10 +1142,27 @@
   }
 
   function renderNews(items) {
-    var html = '<div class="news">';
+    var cal = items.some(function (it) { return it.calendar || it.dateLabel; });
+    var html = '<div class="news' + (cal ? " news-cal" : "") + '">';
     items.forEach(function (it) {
+      if (it.calendar || it.dateLabel) {
+        var date = it.dateLabel || "";
+        var time = it.timeDisplay || "";
+        if (!date && it.timeLabel) date = it.timeLabel;
+        html += '<div class="story story-cal"' + qa(it.link, it.title) + ">" +
+          (date || time ? '<div class="when">' +
+            (date ? '<span class="cdate">' + esc(date) + "</span>" : "") +
+            (time ? '<span class="ctime">' + esc(time) + "</span>" : "") + "</div>" : "") +
+          '<div class="hd">' + esc(it.title) + "</div>" +
+          (it.subtitle && (cfg.headlines || {}).showMeta !== false ? '<div class="meta">' + esc(it.subtitle) + "</div>" : "") + "</div>";
+        return;
+      }
+      var meta = it.subtitle
+        || (it.timeLabel ? it.timeLabel + (it.date && it.date > now().getTime() ? " · " + untilWhen(it.date) : "") : "")
+        || (it.date ? (it.date > now().getTime() ? untilWhen(it.date) : ago(it.date)) : "");
+      var showMeta = (cfg.headlines || {}).showMeta !== false;
       html += '<div class="story"' + qa(it.link, it.title) + '><div class="hd">' + esc(it.title) + "</div>" +
-              (it.date ? '<div class="meta">' + ago(it.date) + "</div>" : "") + "</div>";
+              (showMeta && meta ? '<div class="meta">' + esc(meta) + "</div>" : "") + "</div>";
     });
     return html + "</div>";
   }

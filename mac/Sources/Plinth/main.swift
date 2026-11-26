@@ -70,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         MediaFeeds.shared.start()
         ExtraFeeds.shared.start()
         MoreFeeds.shared.start()
+        GraphCalendarService.shared.start()
         ADBBridge.shared.onChange = { [weak self] in DispatchQueue.main.async { self?.refreshMenu() } }
         ADBBridge.shared.start()
         ClaudeUsage.shared.start()
@@ -263,6 +264,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func feedsPayload() -> [String: Any] {
         var f = FeedService.shared.snapshot
+        if ConfigStore.shared.bool("calendar.enabled", false),
+           ConfigStore.shared.bool("calendar.injectHeadlines", true),
+           let cal = GraphCalendarService.shared.headlinesFeed {
+            var news = f["news"] as? [[String: Any]] ?? []
+            news.insert(cal, at: 0)
+            f["news"] = news
+        }
         let media = MediaFeeds.shared.snapshot
         f["youtube"] = media["youtube"]; f["anime"] = media["anime"]
         let extra = ExtraFeeds.shared.snapshot
@@ -273,6 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let more = MoreFeeds.shared.snapshot
         for k in ["steamRecent", "steamClosest", "steamNews", "fx", "kanji", "radar", "slickdeals"] { f[k] = more[k] }
         for (k, v) in more["errors"] as? [String: Any] ?? [:] { errs[k] = v }
+        if let ge = GraphCalendarService.shared.errorText { errs["calendar"] = ge }
         f["errors"] = errs
         return f
     }
@@ -318,7 +327,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             var body: [String: Any] = [
                 "m": s.latest, "theme": theme, "macDark": Appearance.shared.isDark,
                 "rev": ConfigStore.shared.revision,
-                "fv": "\((FeedService.shared.snapshot["version"] as? Int) ?? 0).\(MediaFeeds.shared.version).\(ExtraFeeds.shared.version).\(MoreFeeds.shared.version)",
+                "fv": "\((FeedService.shared.snapshot["version"] as? Int) ?? 0).\(MediaFeeds.shared.version).\(ExtraFeeds.shared.version).\(MoreFeeds.shared.version).\(GraphCalendarService.shared.version)",
                 "reload": reloadToken, "brightness": bright,
                 "host": Host.current().localizedName ?? "Mac",
                 "tz": TimeZone.current.identifier,
@@ -409,6 +418,50 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case ("GET", "/api/youtube/resolve"):
             return managerOnly { .json(MediaFeeds.shared.resolveChannel(r.query["q"] ?? "")) }
 
+        case ("POST", "/api/graph/connect"):
+            return managerOnly { .json(GraphCalendarService.shared.startDeviceSignIn()) }
+
+        case ("GET", "/api/graph/device/poll"):
+            return managerOnly { .json(GraphCalendarService.shared.pollDeviceSignIn()) }
+
+        case ("POST", "/api/graph/connect/browser"):
+            return managerOnly {
+                let res = GraphCalendarService.shared.beginAuth(port: currentPort)
+                if !res.error.isEmpty { return .json(["error": res.error], status: 400) }
+                return .json(["ok": true])
+            }
+
+        case ("POST", "/api/graph/disconnect"):
+            return managerOnly {
+                GraphCalendarService.shared.disconnect()
+                return .json(["ok": true])
+            }
+
+        case ("GET", "/api/graph/callback"):
+            return managerOnly {
+                let code = r.query["code"] ?? ""
+                let state = r.query["state"] ?? ""
+                if let err = r.query["error_description"] ?? r.query["error"] {
+                    let html = "<!doctype html><html><body style='font:16px system-ui;padding:2rem'><p>Sign-in failed: \(err)</p><p>You can close this tab.</p></body></html>"
+                    return HTTPResponse(status: 400, headers: ["Content-Type": "text/html; charset=utf-8"], body: Data(html.utf8))
+                }
+                guard !code.isEmpty else {
+                    return HTTPResponse(status: 400, headers: ["Content-Type": "text/html; charset=utf-8"],
+                                        body: Data("<!doctype html><html><body style='font:16px system-ui;padding:2rem'><p>Missing sign-in code.</p></body></html>".utf8))
+                }
+                if let msg = GraphCalendarService.shared.handleCallback(code: code, state: state, port: currentPort) {
+                    let html = "<!doctype html><html><body style='font:16px system-ui;padding:2rem'><p>\(msg)</p></body></html>"
+                    return HTTPResponse(status: 400, headers: ["Content-Type": "text/html; charset=utf-8"], body: Data(html.utf8))
+                }
+                let html = """
+                <!doctype html><html><body style="font:16px system-ui;padding:2rem">
+                <p>Outlook connected. Return to the <a href="/manager/#outlook">manager</a>.</p>
+                <script>setTimeout(function(){location.href='/manager/#outlook'},1200)</script>
+                </body></html>
+                """
+                return HTTPResponse(headers: ["Content-Type": "text/html; charset=utf-8"], body: Data(html.utf8))
+            }
+
         case ("GET", "/api/config"):
             var c = ConfigStore.shared.snapshot
             if (c["deviceName"] as? String ?? "").isEmpty { c["deviceName"] = Host.current().localizedName ?? "Mac mini" }
@@ -416,6 +469,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // The Steam Web API key never leaves the Mac; the manager only learns whether one is saved.
             if var st = c["steam"] as? [String: Any] {
                 st["apiKeySet"] = !((st["apiKey"] as? String) ?? "").isEmpty; st["apiKey"] = ""; c["steam"] = st
+            }
+            let gsnap = GraphCalendarService.shared.snapshot
+            c["graphConnected"] = gsnap["connected"] ?? false
+            c["graphAccount"] = gsnap["account"] ?? ""
+            if var g = c["graph"] as? [String: Any] {
+                g["clientSecretSet"] = !((g["clientSecret"] as? String) ?? "").isEmpty
+                g["clientSecret"] = ""
+                c["graph"] = g
             }
             return .json(c)
 
@@ -446,6 +507,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                         for (k, v) in MediaFeeds.shared.snapshot["errors"] as? [String: Any] ?? [:] { e[k] = v }
                         for (k, v) in ExtraFeeds.shared.snapshot["errors"] as? [String: Any] ?? [:] { e[k] = v }
                         for (k, v) in MoreFeeds.shared.snapshot["errors"] as? [String: Any] ?? [:] { e[k] = v }
+                        if let ce = GraphCalendarService.shared.errorText { e["calendar"] = ce }
                         return e
                     }(),
                     "theme": effectiveTheme,
@@ -461,7 +523,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let j = (try? JSONSerialization.jsonObject(with: r.body)) as? [String: Any] ?? [:]
                 switch j["action"] as? String ?? "" {
                 case "speedtest": MetricsCollector.shared.runSpeedTest()
-                case "refresh": FeedService.shared.refreshAll(); MediaFeeds.shared.refreshAll(); ExtraFeeds.shared.refreshAll(); MoreFeeds.shared.refreshAll()
+                case "refresh":
+                    FeedService.shared.refreshAll(); MediaFeeds.shared.refreshAll(); ExtraFeeds.shared.refreshAll()
+                    MoreFeeds.shared.refreshAll(); GraphCalendarService.shared.refresh()
                 case "wallpaper": WallpaperSampler.shared.refreshNow()
                 case "presence":
                     // Test hook: pretend the Mac is asleep / logged out for a while.
